@@ -210,7 +210,7 @@ An object containing browser supported capabilities. Only available with browser
 - `engines` - A list of optional supported engines.
 - `choose_what_to_sync` - (OAuth WebChannel Only) - Whether to show the Choose What to Sync screen
 - `multiService` - `true` if the user is signing into a "Sync Optional" flow where the user can sign into the browser but not enable Sync, e.g., about:welcome or the protection report. `false` if the user is signing into Sync.
-- `pairing` - Whether the browser can act as a pairing authority.
+- `pairing` - Whether the browser can act as a pairing authority. Firefox desktop sends `true` or `false`. Firefox for Android and iOS do not send it, so FxA uses its absence to identify a phone that sends a desktop user agent.
 
 ##### engines
 
@@ -240,6 +240,7 @@ See [`engines` capability in Fenix & WebExtensions](./webchannels-in-fenix-webex
 
 - `email` - User's email address
 - `hasSyncKey` - Does the browser hold the Sync key? FxA does not pair from this browser when the value is `false`. Older versions of Firefox do not send it.
+- `primaryPasswordLocked` - Is the browser's primary password locked? When the value is `true`, `/pair` on Firefox desktop goes to `/pair/failure`, because a sign-in cannot unlock it. Older versions of Firefox do not send it.
 - `sessionToken` - The current session token that can be used to interact with FxA's auth server.
 - `uid` - The user identifier.
 - `verified` - Is the user verified?

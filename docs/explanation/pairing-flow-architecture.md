@@ -266,16 +266,18 @@ sequenceDiagram
 
 #### 1) The desktop page opens a channel and shows the QR code
 
-`/pair` sends a signed-in Firefox desktop that qualifies for v2 to `/pair/authority/scan_qr`. That page waits for `fxaccounts:fxa_status`, runs the TOTP check, and only then creates the channel with the `fxa-pairing-channel` library against `pairing.server_base_uri`. A signed-out desktop, or one that signs out while the QR is on screen, gets no channel.
+`/pair` sends a signed-in Firefox desktop that qualifies for v2 to `/pair/authority/scan_qr`. That page waits for `fxaccounts:fxa_status`, runs the TOTP check, and only then creates the channel with the `fxa-pairing-channel` library against `pairing.server_base_uri`. A signed-out desktop, or one that signs out while the QR is on screen, gets no channel. A browser whose `fxa_status` reply has no `capabilities.pairing: true` also gets no channel: the page sends it to `/pair/unsupported`.
+
+When `signedInUser.primaryPasswordLocked` is `true` in any `fxa_status` reply, `/pair` sends Firefox desktop to `/pair/failure` and opens no channel. Firefox cannot read the Sync key while the primary password is locked, and a sign-in does not unlock it.
 
 The QR code encodes `https://accounts.firefox.com/pair?utm_content=DTM_SYNC_PAIR_V2#channel_id=[channel_id]&channel_key=[channel_key]&v=2`. The channel id and key are in the fragment, so they never reach the server; `utm_content` is in the query so a scan can be told apart from other visits to `/pair`. The page then moves to `/pair/authority/continue_on_mobile` and waits.
 
 #### 2) The phone opens the URL and joins the channel
 
-The phone opens the URL in whatever handled the scan. On load the page lifts the fragment out of the URL into `sessionStorage` (see [`lib/pairing-channel-params.ts`](https://github.com/mozilla/fxa/blob/main/packages/fxa-settings/src/lib/pairing-channel-params.ts)), so the channel key cannot leak into telemetry that records `location.href`. `/pair` then routes by browser:
+The phone opens the URL in whatever handled the scan. On load the page lifts the fragment out of the URL into `sessionStorage` (see [`lib/pairing-channel-params.ts`](https://github.com/mozilla/fxa/blob/main/packages/fxa-settings/src/lib/pairing-channel-params.ts)), so the channel key cannot leak into telemetry that records `location.href`. `/pair` then routes by browser. Firefox for Android with "Desktop site" on sends a desktop user agent, so `/pair` treats a desktop user agent whose `fxa_status` reply has `pairingVersion: 2` and no `capabilities.pairing` as Firefox for Android. A scanned QR never starts an authority flow. Without a scanned QR, that phone goes to `/pair/supplicant/ready_to_scan`.
 
 - **Firefox for Android or iOS that qualifies for v2**: `/pair/supplicant/connect_this_device`, which opens the channel with the scanned id and key. A phone that is already signed in to a verified account is sent to `/pair/supplicant/timeout_and_cancel` instead, because it has nothing to pair.
-- **Firefox mobile that does not qualify** (too old, or its platform not rolled out): `/pair/supplicant/connect_hint`, which tells the user to scan again from inside the Firefox app.
+- **Firefox that does not qualify** (too old, or its platform not rolled out), with a mobile or a desktop user agent: `/pair/supplicant/connect_hint`, which tells the user to scan again from inside the Firefox app.
 - **Any other browser**: `/pair/supplicant/download_firefox`, which hands the pairing URL to the Firefox app. Android fires an `intent://…;package=org.mozilla.firefox;S.browser_fallback_url=<Play Store>;end` deep link on load; iOS opens `firefox://open-url?url=<pair URL>` once `pairing.v2_min_version.ios` is set, and the connect hint page before that. Either way the app store is the fallback when Firefox is not installed. See [`lib/pairing/handoff.ts`](https://github.com/mozilla/fxa/blob/main/packages/fxa-settings/src/lib/pairing/handoff.ts).
 
 Once connected, the supplicant page asks its own Firefox for the OAuth parameters with `fxaccounts:pair_oauth_start` and sends them to the desktop as `pair:supp:request`. When the Firefox app itself scanned the QR, application-services has already started OAuth and put the parameters in the URL, and those are used instead.
