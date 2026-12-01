@@ -773,7 +773,7 @@ paths:
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model191'
+            $ref: '#/definitions/Model192'
           description: Successful
   /recovery_emails:
     get:
@@ -877,6 +877,11 @@ paths:
 
         - `deviceId`: The id of the client's device record, if it has registered
         one.
+
+        - `isSyncCapable`: `true` when the device registered the send-tab
+        command, which Firefox only does while it holds the Sync key. It means
+        the device can sync, not that Sync is currently enabled. Always `false`
+        for clients without a device record.
 
 
         These identifiers can be passed to
@@ -1501,7 +1506,7 @@ paths:
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model194'
+            $ref: '#/definitions/Model195'
           description: Successful
   /oauth/subscriptions/iap/plans/{appName}:
     get:
@@ -2305,7 +2310,7 @@ paths:
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model192'
+            $ref: '#/definitions/Model193'
           description: Successful
   /mfa/recoveryKey:
     post:
@@ -2621,6 +2626,9 @@ paths:
 
         - `401` errno 223 — the token is invalid, or is not bound to
         `credentialId`
+
+        - `401` errno 237 — the session has not verified the password since it
+        was created
 
         - `404` errno 224 — the passkey was deleted after the assertion
 
@@ -3399,6 +3407,43 @@ paths:
             - `errno: 148` - Account has a password set, use standard login flow
         '429':
           description: Rate limit exceeded
+  /account/sync_data/destroy:
+    post:
+      summary: /account/sync_data/destroy
+      operationId: postAccountSync_dataDestroy
+      description: >-
+        🔒 Authenticated with an MFA token scoped `mfa:sync_data`, on a session
+        that has re-entered its password via `/session/reauth`
+
+
+        Deletes all of the account's Sync data from the Sync storage service.
+        The account keeps syncing afterwards where sync is turned on; devices
+        will re-upload whatever they still hold. This route does not sign out
+        devices.
+
+
+        Responds with `deleted: false` when there was no Sync data to delete.
+      tags:
+        - Account
+      responses:
+        '200':
+          schema:
+            $ref: '#/definitions/Model127'
+          description: Successful
+        '401':
+          description: >-
+            Failing requests may be caused by the following errors (this is not
+            an exhaustive list):
+
+            - `errno: 223` - Invalid MFA token
+
+            - `errno: 237` - The session has not re-entered its password
+        '500':
+          description: >-
+            Failing requests may be caused by the following errors (this is not
+            an exhaustive list):
+
+            - `errno: 203` - Backend service failure (tokenserver)
   /emails/reminders/cad:
     post:
       summary: /emails/reminders/cad
@@ -3432,7 +3477,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model127'
+            $ref: '#/definitions/Model128'
       tags:
         - Password
       responses:
@@ -3454,7 +3499,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model128'
+            $ref: '#/definitions/Model129'
       tags:
         - Password
       responses:
@@ -3474,7 +3519,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model129'
+            $ref: '#/definitions/Model130'
       tags:
         - Emails
       responses:
@@ -3504,7 +3549,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model130'
+            $ref: '#/definitions/Model131'
       tags:
         - Emails
       responses:
@@ -3555,7 +3600,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model131'
+            $ref: '#/definitions/Model132'
       tags:
         - Recovery phone
       responses:
@@ -3577,7 +3622,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model132'
+            $ref: '#/definitions/Model133'
       tags:
         - Recovery phone
       responses:
@@ -3600,13 +3645,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model133'
+            $ref: '#/definitions/Model134'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model134'
+            $ref: '#/definitions/Model135'
           description: Successful
   /mfa/totp/destroy:
     post:
@@ -3669,13 +3714,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model137'
+            $ref: '#/definitions/Model138'
       tags:
         - Passkeys
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model138'
+            $ref: '#/definitions/Model139'
           description: Successful
   /passkey/authentication/start:
     post:
@@ -3711,13 +3756,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model139'
+            $ref: '#/definitions/Model140'
       tags:
         - Passkeys
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model142'
+            $ref: '#/definitions/Model143'
           description: Successful
   /passkey/registration/finish:
     post:
@@ -3750,7 +3795,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model146'
+            $ref: '#/definitions/Model147'
       tags:
         - Passkeys
       responses:
@@ -3786,7 +3831,7 @@ paths:
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model156'
+            $ref: '#/definitions/Model157'
           description: Successful
   /passkey/verification/finish:
     post:
@@ -3823,13 +3868,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model159'
+            $ref: '#/definitions/Model160'
       tags:
         - Passkeys
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model160'
+            $ref: '#/definitions/Model161'
           description: Successful
   /passkey/verification/start:
     post:
@@ -3863,13 +3908,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model161'
+            $ref: '#/definitions/Model162'
       tags:
         - Passkeys
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model164'
+            $ref: '#/definitions/Model165'
           description: Successful
   /password/change/finish:
     post:
@@ -3892,7 +3937,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model165'
+            $ref: '#/definitions/Model166'
       tags:
         - Password
       responses:
@@ -3916,7 +3961,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model166'
+            $ref: '#/definitions/Model167'
       tags:
         - Password
       responses:
@@ -3950,7 +3995,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model167'
+            $ref: '#/definitions/Model168'
       tags:
         - Password
       responses:
@@ -3975,13 +4020,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model168'
+            $ref: '#/definitions/Model169'
       tags:
         - Password
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model169'
+            $ref: '#/definitions/Model170'
           description: Successful
         '400':
           description: >-
@@ -4008,13 +4053,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model170'
+            $ref: '#/definitions/Model171'
       tags:
         - Password
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model171'
+            $ref: '#/definitions/Model172'
           description: Successful
   /recovery_phone/reset_password/confirm:
     post:
@@ -4062,7 +4107,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model172'
+            $ref: '#/definitions/Model173'
       tags:
         - Recovery phone
       responses:
@@ -4099,13 +4144,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model173'
+            $ref: '#/definitions/Model174'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model174'
+            $ref: '#/definitions/Model175'
           description: Successful
   /totp/verify/recoveryCode:
     post:
@@ -4122,13 +4167,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model175'
+            $ref: '#/definitions/Model176'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model176'
+            $ref: '#/definitions/Model177'
           description: Successful
   /mfa/recovery_email/secondary/resend_code:
     post:
@@ -4142,7 +4187,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model177'
+            $ref: '#/definitions/Model178'
       tags:
         - Emails
       responses:
@@ -4167,7 +4212,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model178'
+            $ref: '#/definitions/Model179'
       tags:
         - Emails
       responses:
@@ -4194,13 +4239,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model179'
+            $ref: '#/definitions/Model180'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model180'
+            $ref: '#/definitions/Model181'
           description: Successful
   /mfa/totp/replace/start:
     post:
@@ -4217,13 +4262,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model181'
+            $ref: '#/definitions/Model182'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model182'
+            $ref: '#/definitions/Model183'
           description: Successful
   /mfa/totp/setup/complete:
     post:
@@ -4240,13 +4285,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model183'
+            $ref: '#/definitions/Model184'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model184'
+            $ref: '#/definitions/Model185'
           description: Successful
   /mfa/totp/setup/verify:
     post:
@@ -4263,13 +4308,13 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model185'
+            $ref: '#/definitions/Model186'
       tags:
         - totp
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model186'
+            $ref: '#/definitions/Model187'
           description: Successful
   /oauth/subscriptions/iap/app-store-notification:
     post:
@@ -4283,7 +4328,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model187'
+            $ref: '#/definitions/Model188'
       tags:
         - Subscriptions
       responses:
@@ -4300,7 +4345,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model188'
+            $ref: '#/definitions/Model189'
       tags:
         - Subscriptions
       responses:
@@ -4345,7 +4390,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model189'
+            $ref: '#/definitions/Model190'
       tags:
         - Subscriptions
       responses:
@@ -4371,7 +4416,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model190'
+            $ref: '#/definitions/Model191'
       tags:
         - Subscriptions
       responses:
@@ -4407,7 +4452,7 @@ paths:
       responses:
         '200':
           schema:
-            $ref: '#/definitions/Model193'
+            $ref: '#/definitions/Model194'
           description: Successful
     patch:
       summary: /passkey/{credentialId}
@@ -4449,7 +4494,7 @@ paths:
         - in: body
           name: body
           schema:
-            $ref: '#/definitions/Model195'
+            $ref: '#/definitions/Model196'
       tags:
         - Passkeys
       responses:
@@ -4717,6 +4762,8 @@ definitions:
         pattern: ^(?:[a-fA-F0-9]{2})+$
       isCurrentSession:
         type: boolean
+      isSyncCapable:
+        type: boolean
       deviceType:
         type: string
         maxLength: 16
@@ -4754,6 +4801,7 @@ definitions:
       - sessionTokenHandle
       - refreshTokenId
       - isCurrentSession
+      - isSyncCapable
       - deviceType
       - name
       - createdTime
@@ -6372,6 +6420,11 @@ definitions:
       isFirefoxMobileClient:
         type: boolean
         description: Is this a Firefox mobile client?
+      includeRecoveryKeyPrompt:
+        type: boolean
+        description: >-
+          If true, the password reset email asks the user to create an account
+          recovery key.
     required:
       - authPW
   Model60:
@@ -7683,6 +7736,13 @@ definitions:
   Model127:
     type: object
     properties:
+      deleted:
+        type: boolean
+    required:
+      - deleted
+  Model128:
+    type: object
+    properties:
       email:
         type: string
         description: The primary email for this account.
@@ -7729,7 +7789,7 @@ definitions:
     required:
       - oldAuthPW
       - authPW
-  Model128:
+  Model129:
     type: object
     properties:
       authPW:
@@ -7767,7 +7827,7 @@ definitions:
           ^identity\.mozilla\.com\/picl\/v1\/quickStretch:|^identity\.mozilla\.com\/picl\/v1\/quickStretchV2:
     required:
       - authPW
-  Model129:
+  Model130:
     type: object
     properties:
       email:
@@ -7778,7 +7838,7 @@ definitions:
           ^(?:[^\u0000-\u001F\u007F\u0080-\u009F\u2028-\u2029\uD800-\uDFFF\uE000-\uF8FF\uFFF9-\uFFFC\uFFFE-\uFFFF])*$
     required:
       - email
-  Model130:
+  Model131:
     type: object
     properties:
       email:
@@ -7789,14 +7849,14 @@ definitions:
           ^(?:[^\u0000-\u001F\u007F\u0080-\u009F\u2028-\u2029\uD800-\uDFFF\uE000-\uF8FF\uFFF9-\uFFFC\uFFFE-\uFFFF])*$
     required:
       - email
-  Model131:
+  Model132:
     type: object
     properties:
       code:
         type: string
         minLength: 6
         maxLength: 8
-  Model132:
+  Model133:
     type: object
     properties:
       phoneNumber:
@@ -7804,12 +7864,12 @@ definitions:
         pattern: ^\+[1-9]\d{1,14}$
     required:
       - phoneNumber
-  Model133:
+  Model134:
     type: object
     properties:
       metricsContext:
         $ref: '#/definitions/metricsContext'
-  Model134:
+  Model135:
     type: object
     properties:
       qrCodeUrl:
@@ -7819,7 +7879,7 @@ definitions:
     required:
       - qrCodeUrl
       - secret
-  Model135:
+  Model136:
     type: string
     enum:
       - public-key
@@ -7846,7 +7906,7 @@ definitions:
       - clientDataJSON
       - authenticatorData
       - signature
-  Model136:
+  Model137:
     type: object
     properties:
       id:
@@ -7858,18 +7918,18 @@ definitions:
         maxLength: 1364
         pattern: ^[A-Za-z0-9_-]+$
       type:
-        $ref: '#/definitions/Model135'
+        $ref: '#/definitions/Model136'
       response:
         $ref: '#/definitions/response'
     required:
       - id
       - type
       - response
-  Model137:
+  Model138:
     type: object
     properties:
       response:
-        $ref: '#/definitions/Model136'
+        $ref: '#/definitions/Model137'
       challenge:
         type: string
         maxLength: 64
@@ -7888,7 +7948,7 @@ definitions:
       - response
       - challenge
       - keysRequired
-  Model138:
+  Model139:
     type: object
     properties:
       uid:
@@ -7907,22 +7967,22 @@ definitions:
       - verified
       - hasPassword
       - mfaToken
-  Model139:
+  Model140:
     type: object
     properties:
       keysRequired:
         type: boolean
-  Model140:
+  Model141:
     type: object
   allowCredentials:
     type: array
     items:
-      $ref: '#/definitions/Model140'
+      $ref: '#/definitions/Model141'
   userVerification:
     type: string
     enum:
       - required
-  Model141:
+  Model142:
     type: string
     enum:
       - hybrid
@@ -7931,10 +7991,10 @@ definitions:
   hints:
     type: array
     items:
-      $ref: '#/definitions/Model141'
+      $ref: '#/definitions/Model142'
   extensions:
     type: object
-  Model142:
+  Model143:
     type: object
     properties:
       challenge:
@@ -7954,11 +8014,11 @@ definitions:
     required:
       - challenge
       - userVerification
-  Model143:
+  Model144:
     type: string
     enum:
       - public-key
-  Model144:
+  Model145:
     type: object
     properties:
       clientDataJSON:
@@ -7990,7 +8050,7 @@ definitions:
     properties:
       prf:
         $ref: '#/definitions/prf'
-  Model145:
+  Model146:
     type: object
     properties:
       id:
@@ -8002,9 +8062,9 @@ definitions:
         maxLength: 1364
         pattern: ^[A-Za-z0-9_-]+$
       type:
-        $ref: '#/definitions/Model143'
-      response:
         $ref: '#/definitions/Model144'
+      response:
+        $ref: '#/definitions/Model145'
       authenticatorAttachment:
         type: string
       clientExtensionResults:
@@ -8013,11 +8073,11 @@ definitions:
       - id
       - type
       - response
-  Model146:
+  Model147:
     type: object
     properties:
       response:
-        $ref: '#/definitions/Model145'
+        $ref: '#/definitions/Model146'
       challenge:
         type: string
         maxLength: 64
@@ -8047,35 +8107,35 @@ definitions:
       - id
       - name
       - displayName
-  Model147:
+  Model148:
     type: string
     enum:
       - public-key
-  Model148:
+  Model149:
     type: object
     properties:
       alg:
         type: number
       type:
-        $ref: '#/definitions/Model147'
+        $ref: '#/definitions/Model148'
     required:
       - alg
       - type
   pubKeyCredParams:
     type: array
     items:
-      $ref: '#/definitions/Model148'
-  Model149:
+      $ref: '#/definitions/Model149'
+  Model150:
     type: string
     enum:
       - public-key
-  Model150:
+  Model151:
     type: object
     properties:
       id:
         type: string
       type:
-        $ref: '#/definitions/Model149'
+        $ref: '#/definitions/Model150'
       transports:
         $ref: '#/definitions/transports'
     required:
@@ -8084,7 +8144,7 @@ definitions:
   excludeCredentials:
     type: array
     items:
-      $ref: '#/definitions/Model150'
+      $ref: '#/definitions/Model151'
   authenticatorAttachment:
     type: string
     enum:
@@ -8109,16 +8169,16 @@ definitions:
         $ref: '#/definitions/userVerification'
     required:
       - userVerification
-  Model151:
+  Model152:
     type: string
     enum:
       - hybrid
       - security-key
       - client-device
-  Model152:
+  Model153:
     type: array
     items:
-      $ref: '#/definitions/Model151'
+      $ref: '#/definitions/Model152'
   attestation:
     type: string
     enum:
@@ -8126,7 +8186,7 @@ definitions:
       - enterprise
       - indirect
       - none
-  Model153:
+  Model154:
     type: string
     enum:
       - fido-u2f
@@ -8139,7 +8199,7 @@ definitions:
   attestationFormats:
     type: array
     items:
-      $ref: '#/definitions/Model153'
+      $ref: '#/definitions/Model154'
   eval:
     type: object
     properties:
@@ -8149,12 +8209,12 @@ definitions:
         type: string
     required:
       - first
-  Model154:
+  Model155:
     type: object
     properties:
       eval:
         $ref: '#/definitions/eval'
-  Model155:
+  Model156:
     type: object
     properties:
       appid:
@@ -8166,8 +8226,8 @@ definitions:
       minPinLength:
         type: boolean
       prf:
-        $ref: '#/definitions/Model154'
-  Model156:
+        $ref: '#/definitions/Model155'
+  Model157:
     type: object
     properties:
       rp:
@@ -8185,23 +8245,23 @@ definitions:
       authenticatorSelection:
         $ref: '#/definitions/authenticatorSelection'
       hints:
-        $ref: '#/definitions/Model152'
+        $ref: '#/definitions/Model153'
       attestation:
         $ref: '#/definitions/attestation'
       attestationFormats:
         $ref: '#/definitions/attestationFormats'
       extensions:
-        $ref: '#/definitions/Model155'
+        $ref: '#/definitions/Model156'
     required:
       - rp
       - user
       - challenge
       - pubKeyCredParams
-  Model157:
+  Model158:
     type: string
     enum:
       - public-key
-  Model158:
+  Model159:
     type: object
     properties:
       id:
@@ -8213,18 +8273,18 @@ definitions:
         maxLength: 1364
         pattern: ^[A-Za-z0-9_-]+$
       type:
-        $ref: '#/definitions/Model157'
+        $ref: '#/definitions/Model158'
       response:
         $ref: '#/definitions/response'
     required:
       - id
       - type
       - response
-  Model159:
+  Model160:
     type: object
     properties:
       response:
-        $ref: '#/definitions/Model158'
+        $ref: '#/definitions/Model159'
       challenge:
         type: string
         maxLength: 64
@@ -8232,31 +8292,31 @@ definitions:
     required:
       - response
       - challenge
-  Model160:
+  Model161:
     type: object
     properties:
       mfaToken:
         type: string
     required:
       - mfaToken
-  Model161:
+  Model162:
     type: object
     properties:
       credentialId:
         type: string
         maxLength: 1364
         pattern: ^[A-Za-z0-9_-]+$
-  Model162:
+  Model163:
     type: string
     enum:
       - hybrid
       - security-key
       - client-device
-  Model163:
+  Model164:
     type: array
     items:
-      $ref: '#/definitions/Model162'
-  Model164:
+      $ref: '#/definitions/Model163'
+  Model165:
     type: object
     properties:
       challenge:
@@ -8270,14 +8330,14 @@ definitions:
       rpId:
         type: string
       hints:
-        $ref: '#/definitions/Model163'
+        $ref: '#/definitions/Model164'
       extensions:
         $ref: '#/definitions/extensions'
     required:
       - challenge
       - allowCredentials
       - userVerification
-  Model165:
+  Model166:
     type: object
     properties:
       authPW:
@@ -8322,7 +8382,7 @@ definitions:
     required:
       - authPW
       - sessionToken
-  Model166:
+  Model167:
     type: object
     properties:
       email:
@@ -8340,7 +8400,7 @@ definitions:
     required:
       - email
       - oldAuthPW
-  Model167:
+  Model168:
     type: object
     properties:
       email:
@@ -8360,7 +8420,7 @@ definitions:
         $ref: '#/definitions/metricsContext'
     required:
       - email
-  Model168:
+  Model169:
     type: object
     properties:
       code:
@@ -8371,16 +8431,22 @@ definitions:
         pattern: ^(?:[a-fA-F0-9]{2})+$
       accountResetWithRecoveryKey:
         type: boolean
+        description: >-
+          Ignored. Accepted so that older clients do not get an error.
+          `/account/reset` sends the password reset email.
       includeRecoveryKeyPrompt:
         type: boolean
+        description: >-
+          Ignored. Accepted so that older clients do not get an error.
+          `/account/reset` sends the password reset email.
     required:
       - code
-  Model169:
+  Model170:
     type: object
     properties:
       accountResetToken:
         type: string
-  Model170:
+  Model171:
     type: object
     properties:
       email:
@@ -8398,7 +8464,7 @@ definitions:
         $ref: '#/definitions/metricsContext'
     required:
       - email
-  Model171:
+  Model172:
     type: object
     properties:
       code:
@@ -8418,14 +8484,14 @@ definitions:
       - emailToHashWith
       - token
       - uid
-  Model172:
+  Model173:
     type: object
     properties:
       code:
         type: string
         minLength: 6
         maxLength: 8
-  Model173:
+  Model174:
     type: object
     properties:
       code:
@@ -8441,14 +8507,14 @@ definitions:
         $ref: '#/definitions/metricsContext'
     required:
       - code
-  Model174:
+  Model175:
     type: object
     properties:
       success:
         type: boolean
     required:
       - success
-  Model175:
+  Model176:
     type: object
     properties:
       code:
@@ -8456,12 +8522,12 @@ definitions:
         minLength: 8
         maxLength: 20
         pattern: ^[a-zA-Z0-9]*$
-  Model176:
+  Model177:
     type: object
     properties:
       remaining:
         type: number
-  Model177:
+  Model178:
     type: object
     properties:
       email:
@@ -8472,7 +8538,7 @@ definitions:
           ^(?:[^\u0000-\u001F\u007F\u0080-\u009F\u2028-\u2029\uD800-\uDFFF\uE000-\uF8FF\uFFF9-\uFFFC\uFFFE-\uFFFF])*$
     required:
       - email
-  Model178:
+  Model179:
     type: object
     properties:
       email:
@@ -8489,7 +8555,7 @@ definitions:
     required:
       - email
       - code
-  Model179:
+  Model180:
     type: object
     properties:
       code:
@@ -8499,17 +8565,17 @@ definitions:
         pattern: ^[0-9]+$
     required:
       - code
-  Model180:
+  Model181:
     type: object
     properties:
       success:
         type: boolean
-  Model181:
+  Model182:
     type: object
     properties:
       metricsContext:
         $ref: '#/definitions/metricsContext'
-  Model182:
+  Model183:
     type: object
     properties:
       qrCodeUrl:
@@ -8519,7 +8585,7 @@ definitions:
     required:
       - qrCodeUrl
       - secret
-  Model183:
+  Model184:
     type: object
     properties:
       service:
@@ -8528,14 +8594,14 @@ definitions:
         pattern: ^[a-zA-Z0-9\-]*$
       metricsContext:
         $ref: '#/definitions/metricsContext'
-  Model184:
+  Model185:
     type: object
     properties:
       success:
         type: boolean
     required:
       - success
-  Model185:
+  Model186:
     type: object
     properties:
       code:
@@ -8547,14 +8613,14 @@ definitions:
         $ref: '#/definitions/metricsContext'
     required:
       - code
-  Model186:
+  Model187:
     type: object
     properties:
       success:
         type: boolean
     required:
       - success
-  Model187:
+  Model188:
     type: object
     properties:
       signedPayload:
@@ -8568,21 +8634,21 @@ definitions:
         type: string
     required:
       - data
-  Model188:
+  Model189:
     type: object
     properties:
       message:
         $ref: '#/definitions/message'
     required:
       - message
-  Model189:
+  Model190:
     type: object
     properties:
       originalTransactionId:
         type: string
     required:
       - originalTransactionId
-  Model190:
+  Model191:
     type: object
     properties:
       sku:
@@ -8592,11 +8658,6 @@ definitions:
     required:
       - sku
       - token
-  Model191:
-    type: object
-    properties:
-      success:
-        type: boolean
   Model192:
     type: object
     properties:
@@ -8604,14 +8665,19 @@ definitions:
         type: boolean
   Model193:
     type: object
+    properties:
+      success:
+        type: boolean
   Model194:
+    type: object
+  Model195:
     type: object
     properties:
       deleted:
         type: boolean
     required:
       - deleted
-  Model195:
+  Model196:
     type: object
     properties:
       name:
