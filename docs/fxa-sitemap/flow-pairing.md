@@ -67,3 +67,4 @@ flowchart TD
 ## Notes
 
 - v2 is served only when the content server's `showReactApp.pair2Routes` flag is on. The QR payload carries the channel id and key in the URL hash, so the key never reaches the server.
+- Firefox desktop with a locked primary password goes from `/pair` to `/pair/failure`. A browser without the `pairing` capability, such as Firefox for Android with "Desktop site" on, never gets `/pair/authority/scan_qr`.

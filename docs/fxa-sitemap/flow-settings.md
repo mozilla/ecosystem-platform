@@ -51,6 +51,7 @@ flowchart TD
 | `/settings/recent_activity` | [PageRecentActivity](https://mozilla.github.io/fxa/storybooks/main/fxa-settings/?path=/story/pages-settings-recentactivity--default) | Security event history. |
 | `/settings/clients` | [ConnectedServices](https://mozilla.github.io/fxa/storybooks/main/fxa-settings/?path=/story/components-settings-connectedservices--default) | Redirects to the Connected services section of `/settings`: devices and services with access. |
 | `/settings/delete_account` | [PageDeleteAccount](https://mozilla.github.io/fxa/storybooks/main/fxa-settings/?path=/story/pages-settings-deleteaccount--default) | Delete the account. |
+| `/settings/delete_sync_data` | [PageDeleteSyncData](https://mozilla.github.io/fxa/storybooks/main/fxa-settings/?path=/story/pages-settings-deletesyncdata--default) | Delete Sync data from the server, then sign out the devices the user picks. Opened from the "Synced data" row in Data Collection and Use, which shows only when the account has a password and a Sync device. Needs an MFA guard and a password check. |
 
 ## Notes
 
