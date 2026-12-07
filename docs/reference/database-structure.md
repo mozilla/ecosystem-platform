@@ -4,7 +4,7 @@ title: Database Structure
 
 Current as of:
 
-- [FxA db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa): `201`
+- [FxA db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa): `205`
 - [Oauth db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa_oauth): `40`
 - [Profile db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa_profile): `4`
 
@@ -129,11 +129,9 @@ erDiagram
     passkeyWraps {
         binary uid PK "FK 16 bytes"
         varbinary credentialId PK "FK up to 1023 bytes"
-        binary pkR "133 bytes"
-        binary prfWrappedSkR "82 bytes; CONFIDENTIAL"
+        binary kdfSalt "32 bytes"
         binary keyWrapIv "12 bytes"
-        binary hpkeEncapsulatedSecret "133 bytes"
-        binary hpkeSealedKb "48 bytes; CONFIDENTIAL"
+        binary wrappedKb "48 bytes; CONFIDENTIAL"
         bigint createdAt "unsigned"
     }
     dbMetadata {
