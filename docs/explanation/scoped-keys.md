@@ -161,7 +161,7 @@ Since we must operate within a standard OAuth protocol flow, there is no way for
 
 At a high level, the flow will operate as follows:
 
-1. When initiating the OAuth dance, the client application generates a new P-256 ECDH keypair, stores the private key locally, and includes the JWK-serialized public key in its request to the FxA authorization endpoint.
+1. When initiating the OAuth dance, the client application generates a new ECDH keypair on curve P-256 or P-384, stores the private key locally, and includes the JWK-serialized public key in its request to the FxA authorization endpoint.
 0. FxA web content is loaded, and prompts the user to enter their password and to grant access to the application. If granted then it will do the following before continuing with the standard OAuth dance:
     1. Authenticate to the FxA server via the onepw protocol, to obtain the master key material kB.
     0. Use HKDF to derive the requested scope-specific keys.
@@ -229,8 +229,8 @@ The web content loaded from accounts.firefox.com prompts the user for their pass
 }
 ```
 
-It then encrypts this key material to the provided JWK using alg="ECDH-ES" and enc="A256GCM" on curve "P-256".  Following the procedure defined in the [JWE spec][rfc7516], this involves:
-* Parsing the provided JWK and checking that it's a valid ECDH key on curve P-256.
+It then encrypts this key material to the provided JWK using alg="ECDH-ES" and enc="A256GCM" on the curve of that JWK, "P-256" or "P-384".  Following the procedure defined in the [JWE spec][rfc7516], this involves:
+* Parsing the provided JWK and checking that it's a valid ECDH key on curve P-256 or P-384.
 * Randomly generating an ephemeral ECDH key to be used only for this encryption.
 * Using ECDH key agreement with our ephemeral key and the provided JWK to generate a symmetric encryption key.
 * Discarding the private component of our ephemeral key.
