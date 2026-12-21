@@ -46,6 +46,12 @@ Some users will confuse the TOTP recovery codes with their recovery key. If they
 
 This section shows all the active devices that have been authorized with Mozilla accounts. A connected device might be a browser, an app, or a third party product (also known as a relying party), that authenticates with Mozilla accounts.
 
+### Fraud Risk
+
+This section shows the fraud risk band of the account: low, medium or high. It also shows when the band was computed and the signals that produced it, with the points, source and time of each signal. An account with no band shows "No risk signals." The section shows only when the admin server has the `FEATURE_ACCOUNT_RISK_BANDS` flag on.
+
+After you review the account, you can click **Mark not fraud** to set an override. The override covers only the signals that you see. If the band changed or was overridden after the page loaded, the panel refuses the override; reload the page and review the account again. Click **Remove override** to remove it. The panel shows who set the override and when.
+
 ### Subscriptions
 
 This section indicates products that the user has purchased subscriptions for. Subscriptions can be purchased through one of three sources, Stripe, the Apple App Store, or the Google Play Store.
