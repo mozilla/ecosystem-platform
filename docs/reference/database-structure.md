@@ -4,7 +4,7 @@ title: Database Structure
 
 Current as of:
 
-- [FxA db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa): `205`
+- [FxA db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa): `206`
 - [Oauth db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa_oauth): `41`
 - [Profile db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa_profile): `4`
 
@@ -133,6 +133,16 @@ erDiagram
         binary keyWrapIv "12 bytes"
         binary wrappedKb "48 bytes; CONFIDENTIAL"
         bigint createdAt "unsigned"
+    }
+    accounts ||--o| accountRiskBands: has
+    accountRiskBands {
+        binary uid PK "FK 16 bytes"
+        varchar band "low, medium or high"
+        json breakdown
+        smallint weightsVersion "unsigned"
+        bigint computedAt "unsigned"
+        bigint overriddenAt "unsigned"
+        varchar overrideBy
     }
     dbMetadata {
         varchar name

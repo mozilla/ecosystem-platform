@@ -46,7 +46,7 @@ A browser takes v2 only when all of these hold; otherwise it gets v1:
 
 The decision is made in `isPairingV2Enabled` in [`lib/pairing/v2-gate.ts`](https://github.com/mozilla/fxa/blob/main/packages/fxa-settings/src/lib/pairing/v2-gate.ts) and applied on the `/pair` page. The sitemap's [Pairing / CAD](../fxa-sitemap/flow-pairing.md) page lists every screen.
 
-Both versions ask a two-factor account for a TOTP code before any channel is opened, unless Firefox verified one within `pairing.totp_max_age_minutes` (default five minutes). Desktop goes through `/pair/auth/totp` (v1) or `/pair/authority/totp` (v2).
+Both versions ask a two-factor account for a TOTP code before any channel is opened, unless Firefox verified one within `pairing.totp_max_age_minutes` (default five minutes). Desktop goes through `/pair/auth/totp` (v1) or `/pair/authority/totp` (v2). The auth server makes this check mandatory: for a two-factor account, `/v1/authorization` refuses a pairing authorization unless the session passed its second factor within `oauth.pairingSecondFactorMaxAge` (env `OAUTH_PAIRING_SECOND_FACTOR_MAX_AGE`, default five minutes).
 
 ```mermaid
 flowchart TD
@@ -293,6 +293,8 @@ When the user approves on the desktop, the page sends the supplicant's OAuth par
 #### 5) The phone finishes OAuth in its Firefox
 
 The supplicant checks the `state` against the one it requested, then hands the code to its Firefox with `fxaccounts:oauth_login` (`redirect: urn:ietf:wg:oauth:2.0:oob:oauth-redirect-webchannel`, `action: pairing`). Firefox redeems the code at `/v1/token`, decrypts the key bundle and starts Sync. The page marks the channel as consumed in `sessionStorage` so a reload after the login lands on `/pair/supplicant/sync_success` rather than trying to reopen a channel the server has already closed.
+
+Both pages close the channel when pairing completes. The supplicant also marks the channel as joined in `sessionStorage` once it connects. If the page reloads after it joined and before pairing completes, for example when Android restores a killed tab, it fails with the `reloaded` cause instead of opening a new socket. A reload cannot rejoin, because the TLS session lives only in page memory and the authority handshakes once.
 
 Either side can cancel with `pair:auth:cancel` or `pair:supp:cancel`; the other lands on its `timeout_and_cancel` screen with the reason, instead of waiting for the channel to time out.
 

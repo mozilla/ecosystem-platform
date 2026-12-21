@@ -264,18 +264,19 @@ flowchart LR
 
 Checkout and subscription management are a Next.js app under `apps/payments/next`, with the business
 logic in the `libs/payments/*` libraries. A separate NestJS API under `apps/payments/api` serves
-relying parties and the usage-metering pipeline. The auth server still owns the Stripe and in-app
-purchase webhooks and attaches subscription capabilities to OAuth tokens.
+relying parties. Usage metering runs in its own service, outside the fxa repo. The auth
+server still owns the Stripe and in-app purchase webhooks and attaches subscription
+capabilities to OAuth tokens.
 
 ```mermaid
 flowchart LR
   customer(["Customer"])
-  rps["Relying parties<br/>entitlement checks,<br/>usage reports"]
+  rps["Relying parties<br/>entitlement checks"]
   pm(["Product managers"])
 
   subgraph subplat["Subscription Platform"]
     next["payments-next<br/>Next.js: checkout,<br/>upgrades, management"]
-    api["payments-api<br/>NestJS: entitlements API,<br/>usage metering"]
+    api["payments-api<br/>NestJS: entitlements API"]
   end
 
   auth["fxa-auth-server<br/>OAuth, Stripe and IAP webhooks,<br/>subscription capabilities"]
@@ -291,7 +292,6 @@ flowchart LR
   subgraph stores["Data stores"]
     firestore[("Firestore<br/>customers, carts,<br/>IAP and Stripe events")]
     mysql[("MySQL<br/>fxa accounts")]
-    metering[("Metering<br/>Pub/Sub, Redis,<br/>ClickHouse")]
   end
 
   customer --> next
@@ -303,7 +303,6 @@ flowchart LR
   next --> firestore
   next --> mysql
   rps --> api
-  api --> metering
   api --> firestore
   stripe -. webhooks .-> auth
   iap -. notifications .-> auth
@@ -316,7 +315,7 @@ flowchart LR
   classDef ext fill:#f0f0f4,stroke:#8f8f9d,color:#15141a
   class customer,pm person
   class next,api,auth ours
-  class firestore,mysql,metering store
+  class firestore,mysql store
   class rps,stripe,paypal,iap,cms ext
 ```
 
