@@ -220,7 +220,7 @@ Invalid implications:
 
 ## Pairwise Pseudonymous Identifiers
 
-A Pairwise Pseudonymous Identifier (PPID) is defined in the [OpenID Connect Spec](https://openid.net/specs/oidc-core-1_0.html#Terminology) as:
+A Pairwise Pseudonymous Identifier (PPID) is defined in the [OpenID Connect Spec](https://openid.net/specs/openid-connect-core-1_0.html#Terminology) as:
 
 > Identifier that identifies the Entity to a Relying Party that cannot be correlated with the Entity's PPID at another Relying Party.
 
