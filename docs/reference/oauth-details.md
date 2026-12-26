@@ -414,6 +414,9 @@ This server uses signed [JWTs](https://jwt.io/) to represent various kinds of se
   Tokens](https://datatracker.ietf.org/doc/draft-ietf-oauth-access-token-jwt/)
 - Security Event Tokens as defined by [RFC8417](https://tools.ietf.org/html/rfc8417)
 
+To look at one of these tokens by hand, paste it into [JWT Decoder](https://aarrange.com/jwt-decoder). It shows the
+header and claims in the browser, and checks the signature when you also paste the JWK Set described below.
+
 RPs are expected to verify the signatures on these JWTs by fetching our public keys via the
 [OpenID Connect Discovery Protocol](https://openid.net/specs/openid-connect-discovery-1_0.html),
 which involves:
