@@ -54,6 +54,8 @@ At a high level:
 
 Every Firefox sign-in also requests `profile`, or `profile:uid` where only the user ID is needed, because the browser shows the user's display name, avatar, and email as signed in. Your integration doesn't need to request it.
 
+FxA derives the Sync key and grants `https://identity.mozilla.com/apps/oldsync` only when the request asks for it, and that always requires a password, whatever the `service`. A request asks for it when it sends `keys_jwk` and its `scope` either includes `https://identity.mozilla.com/apps/oldsync` or is missing. Firefox Desktop asks for every service, so FxA ignores this on non-Sync requests when the browser reports the [`keys_optional`](/ecosystem-platform/reference/webchannels#capabilities) capability. In that case, entering a password doesn't give your service or the browser Sync keys.
+
 The two flows below cover the details for a user who is already signed in to Firefox and one who isn't.
 
 ## Sharing authorization across your clients

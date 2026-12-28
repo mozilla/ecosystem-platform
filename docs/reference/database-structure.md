@@ -4,7 +4,7 @@ title: Database Structure
 
 Current as of:
 
-- [FxA db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa): `206`
+- [FxA db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa): `207`
 - [Oauth db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa_oauth): `41`
 - [Profile db patch level](https://github.com/mozilla/fxa/tree/main/packages/db-migrations/databases/fxa_profile): `4`
 
@@ -225,6 +225,7 @@ erDiagram
         tinyint isPrimary
         bigint verifiedAt "unsigned"
         bigint createdAt "unsigned"
+        varchar emailDomain "virtual, from normalizedEmail"
     }
 ```
 ```mermaid

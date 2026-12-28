@@ -65,7 +65,7 @@ The map shows who arrives and how. The code checks these top to bottom; the firs
 | --- | --- |
 | `context` | `oauth_webchannel_v1`, `fx_desktop_v3`, `web`, or `oauth`. The main selector. |
 | `client_id` | Hex relying-party id. Present for every OAuth entry. |
-| `service` | Native clients: `sync`, `relay`, `smartwindow`, `vpn`. Web relying parties: historically the client id. |
+| `service` | Native clients: `sync`, `relay`, `smartwindow`, `vpn`. An `oauth_webchannel_v1` request without it counts as Sync only for Thunderbird, or when `scope` includes `https://identity.mozilla.com/apps/oldsync`. Web relying parties: historically the client id. |
 | `action` | `signin`, `signup`, `email`, `force_auth`, or `pairing`. Where `/authorization` sends the user. |
 | `scope`, `state`, `redirect_uri` | Standard OAuth. `redirect_uri` must match the client registration. |
 | `acr_values` | `AAL2` means the relying party requires two-step authentication. |
