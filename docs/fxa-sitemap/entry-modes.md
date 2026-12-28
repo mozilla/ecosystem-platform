@@ -131,6 +131,7 @@ Bound on the integration data models in `models/integrations/data/data.ts`.
 | --- | --- |
 | Passwordless sign-in and sign-up (`/signin_passwordless_code`) | `featureFlags.passwordlessEnabled` or `force_passwordless=true`, plus browser support, and not Sync |
 | Passkeys (`/signin_passkey_fallback`, `/settings/passkeys/add`) | `featureFlags.passkeysEnabled` and related flags |
+| Delete Sync data (`/settings/delete_sync_data`) | content-server `featureFlags.syncDataDeletionEnabled` (off by default) and an account with a password. The delete also needs the auth server's `syncDataDeletion.enabled` and tokenserver's `fxa_delete_data_enabled` |
 | Pairing v2 (`/pair/authority/*`, `/pair/supplicant/*`) | content-server `showReactApp.pair2Routes` |
 | WebChannel example (`/web_channel_example`) | `showReactApp.webChannelExampleRoutes` and `?showReactApp=true`; development only |
 
