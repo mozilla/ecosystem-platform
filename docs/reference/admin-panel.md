@@ -46,6 +46,22 @@ Some users will confuse the TOTP recovery codes with their recovery key. If they
 
 This section shows all the active devices that have been authorized with Mozilla accounts. A connected device might be a browser, an app, or a third party product (also known as a relying party), that authenticates with Mozilla accounts.
 
+### Fraud Risk
+
+This section shows the fraud risk band of the account: low, medium or high. It also shows when the band was computed and the signals that produced it, with the points, source and time of each signal. An account with no band shows "No risk signals." The section shows only when the admin server has the `FEATURE_ACCOUNT_RISK_BANDS` flag on.
+
+After you review the account, you can click **Mark not fraud** to set an override. The override covers only the signals that you see. If the band changed or was overridden after the page loaded, the panel refuses the override; reload the page and review the account again. Click **Remove override** to remove it. The panel shows who set the override and when.
+
+### Relay
+
+This section shows the Firefox Relay account of the user: when it was created, its state, the subscription tier, the number of random and domain masks, the number of emails forwarded, blocked and replied to, and whether it has a phone mask. The panel shows no mask addresses. Relay keeps its own copy of the subscription state, so the tier can lag behind the [Subscriptions](#subscriptions) section. The tier leaves out overrides that exist only in Relay, so it can show one tier lower than Relay does.
+
+If there are no details, the section shows one of these messages:
+
+- **This account doesn't have a Relay account.** - The lookup worked and found nothing.
+- **Relay details are currently unavailable.** - The lookup failed or took too long. This does not mean that the user has no Relay account.
+- **Relay lookup is not enabled.** - The admin server has the `FEATURE_RELAY` flag off, or has no Relay BigQuery connection (`RELAY_BQ_CONNECTION_ID`).
+
 ### Subscriptions
 
 This section indicates products that the user has purchased subscriptions for. Subscriptions can be purchased through one of three sources, Stripe, the Apple App Store, or the Google Play Store.

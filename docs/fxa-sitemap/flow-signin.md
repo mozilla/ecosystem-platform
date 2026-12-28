@@ -73,4 +73,4 @@ flowchart TD
 ## Notes
 
 - **Exit** depends on the entry mode: web goes to `/settings`, a relying party gets a redirect with a code, Sync sends credentials to the browser and continues to `/pair`. See [Entry modes](./entry-modes.md).
-- A relying party that requires two-step authentication sends the user through `/inline_totp_setup` first. A passwordless account entering Sync goes through `/post_verify/set_password`.
+- A relying party that requires two-step authentication sends the user through `/inline_totp_setup` first. A passwordless account goes through `/post_verify/set_password` when the request needs Sync keys, whatever the `service`.
