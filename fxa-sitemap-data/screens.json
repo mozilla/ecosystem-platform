@@ -440,6 +440,13 @@
   "screenName": "PageDeleteAccount",
   "page": "flow-settings"
  },
+ "settings/delete_sync_data": {
+  "storyTitle": "PageDeleteSyncData",
+  "pkg": "fxa-settings",
+  "id": "pages-settings-deletesyncdata--default",
+  "screenName": "PageDeleteSyncData",
+  "page": "flow-settings"
+ },
  "/": {
   "storyTitle": "Index",
   "pkg": "fxa-settings",
