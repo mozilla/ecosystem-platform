@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkfirefox_ecosystem_platform)?globalThis.webpackChunkfirefox_ecosystem_platform:globalThis.webpackChunkfirefox_ecosystem_platform=[]).push([[2194],{22194(e,r,a){a.d(r,{createTreemapServices:()=>s.d});var s=a(81048);a(80184)}}]);

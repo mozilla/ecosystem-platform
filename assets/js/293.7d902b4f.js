@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkfirefox_ecosystem_platform)?globalThis.webpackChunkfirefox_ecosystem_platform:globalThis.webpackChunkfirefox_ecosystem_platform=[]).push([[293],{60293(e,r,s){s.d(r,{createEventModelingServices:()=>a.g});var a=s(46988);s(80184)}}]);

@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkfirefox_ecosystem_platform)?globalThis.webpackChunkfirefox_ecosystem_platform:globalThis.webpackChunkfirefox_ecosystem_platform=[]).push([[6236],{66236(e,r,s){s.d(r,{createCynefinServices:()=>a.t});var a=s(49760);s(80184)}}]);

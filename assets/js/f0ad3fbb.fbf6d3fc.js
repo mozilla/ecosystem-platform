@@ -1,0 +1,1 @@
+(Array.isArray(globalThis.webpackChunkfirefox_ecosystem_platform)?globalThis.webpackChunkfirefox_ecosystem_platform:globalThis.webpackChunkfirefox_ecosystem_platform=[]).push([[2969],{26903(){},14834(){},20922(){},32413(){}}]);

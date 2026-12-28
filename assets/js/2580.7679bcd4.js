@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkfirefox_ecosystem_platform)?globalThis.webpackChunkfirefox_ecosystem_platform:globalThis.webpackChunkfirefox_ecosystem_platform=[]).push([[2580],{2580(e,r,a){a.d(r,{createWardleyServices:()=>s.J});var s=a(40120);a(80184)}}]);
