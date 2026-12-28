@@ -20,7 +20,19 @@ import {dracula as darkCodeTheme}  from 'prism-react-renderer';
   },
   themes:['@docusaurus/theme-mermaid'],
   clientModules: [require.resolve('./src/js/fxa-sitemap-live.js')],
-  plugins: [require.resolve('./src/plugins/fxa-sitemap-screens.js')],
+  plugins: [
+    require.resolve('./src/plugins/fxa-sitemap-screens.js'),
+    // @redocly/openapi-core maps https-proxy-agent to false for browsers, but
+    // the server (SSG) bundle ignores the browser field and pulls it in, along
+    // with `debug`. docusaurus-theme-redoc defines process.env.DEBUG as
+    // undefined, so newer webpack emits `(void 0) = namespaces`, a SyntaxError.
+    () => ({
+      name: 'stub-https-proxy-agent',
+      configureWebpack: () => ({
+        resolve: { alias: { 'https-proxy-agent': false } },
+      }),
+    }),
+  ],
 
   presets: [
     [
