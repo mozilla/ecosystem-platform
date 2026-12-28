@@ -17,7 +17,7 @@ flowchart TD
   provider -->|code| cb["Verify, link account,<br/>reload the original URL<br/>/post_verify/third_party_auth/callback"]
   cb -->|error or cancel| start
   cb -->|two-step auth enabled| totp["Authenticator code<br/>/signin_totp_code"]
-  cb -->|Sync needs a password| setpw["Create a password<br/>/post_verify/set_password<br/>(alias /post_verify/third_party_auth/set_password)"]
+  cb -->|Sync keys needed| setpw["Create a password<br/>/post_verify/set_password<br/>(alias /post_verify/third_party_auth/set_password)"]
   cb --> extra
   totp --> extra
   setpw --> extra

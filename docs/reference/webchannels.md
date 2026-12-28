@@ -203,7 +203,8 @@ An object containing browser supported capabilities. Only available with browser
   engines: [list of optional supported engines],
   choose_what_to_sync : <boolean>[default: false],
   multiService: <boolean>[default: false],
-  pairing: <boolean>
+  pairing: <boolean>,
+  keys_optional: <boolean>
 }
 ```
 
@@ -211,6 +212,7 @@ An object containing browser supported capabilities. Only available with browser
 - `choose_what_to_sync` - (OAuth WebChannel Only) - Whether to show the Choose What to Sync screen
 - `multiService` - `true` if the user is signing into a "Sync Optional" flow where the user can sign into the browser but not enable Sync, e.g., about:welcome or the protection report. `false` if the user is signing into Sync.
 - `pairing` - Whether the browser can act as a pairing authority.
+- `keys_optional` - Whether the browser can finish a non-Sync sign-in without Sync keys. When Firefox Desktop sends `true`, FxA drops the `https://identity.mozilla.com/apps/oldsync` scope from non-Sync requests.
 
 ##### engines
 
