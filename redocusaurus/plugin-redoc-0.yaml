@@ -780,7 +780,8 @@ paths:
       summary: /recovery_emails
       operationId: getRecovery_emails
       description: >-
-        🔒 Authenticated with session token
+        🔒 Authenticated with verified session token (requires a verified
+        account and a verified session)
 
 
         Returns an array of objects containing details of the email addresses
@@ -793,6 +794,16 @@ paths:
           schema:
             $ref: '#/definitions/Model9'
           description: Successful
+        '400':
+          description: >-
+            Failing requests may be caused by the following errors (this is not
+            an exhaustive list):
+
+            - `errno: 104` - Unverified account
+
+            - `errno: 138` - Unverified session
+
+            - `errno: 222` - Insufficient AAL
   /recovery_phone:
     get:
       summary: /recovery_phone
@@ -846,7 +857,8 @@ paths:
       summary: /account/attached_clients
       operationId: getAccountAttached_clients
       description: >-
-        🔒 Authenticated with session token
+        🔒 Authenticated with verified session token (requires a verified
+        account and a verified session)
 
 
         Returns an array listing all the clients connected to the authenticated
@@ -903,6 +915,16 @@ paths:
           schema:
             $ref: '#/definitions/Model12'
           description: Successful
+        '400':
+          description: >-
+            Failing requests may be caused by the following errors (this is not
+            an exhaustive list):
+
+            - `errno: 104` - Unverified account
+
+            - `errno: 138` - Unverified session
+
+            - `errno: 222` - Insufficient AAL
   /account/attached_oauth_clients:
     get:
       summary: /account/attached_oauth_clients
@@ -1370,10 +1392,7 @@ paths:
         the envelope is inert to anyone who cannot complete an assertion with
         that
 
-        credential. The server never sees `kB`, the recipient private key, or
-        the
-
-        PRF output.
+        credential. The server never sees `kB` or the PRF output.
 
 
         The token must be bound to `credentialId`, as it is for the write. A
@@ -1395,11 +1414,9 @@ paths:
         - `credentialId` (string, required) — base64url credential ID
 
 
-        **Response:** the five base64url envelope fields (`pkR`,
+        **Response:** the three base64url envelope fields (`kdfSalt`,
 
-        `prfWrappedSkR`, `keyWrapIv`, `hpkeEncapsulatedSecret`,
-
-        `hpkeSealedKb`) plus `createdAt`.
+        `keyWrapIv`, `wrappedKb`) plus `createdAt`.
 
 
         **Errors:**
@@ -2260,7 +2277,9 @@ paths:
     post:
       summary: /linked_account/unlink
       operationId: postLinked_accountUnlink
-      description: 🔒 Authenticated with session token
+      description: >-
+        🔒 Authenticated with verified session token (requires a verified
+        account and a verified session)
       parameters:
         - in: body
           name: body
@@ -2273,6 +2292,16 @@ paths:
           schema:
             $ref: '#/definitions/Model66'
           description: Successful
+        '400':
+          description: >-
+            Failing requests may be caused by the following errors (this is not
+            an exhaustive list):
+
+            - `errno: 104` - Unverified account
+
+            - `errno: 138` - Unverified session
+
+            - `errno: 222` - Insufficient AAL
   /mfa/recoveryCodes:
     post:
       summary: /mfa/recoveryCodes
@@ -2574,16 +2603,15 @@ paths:
         Stores the wrap envelope for one passkey. The envelope is produced
         entirely
 
-        on the client: `kB` is sealed with HPKE to a per-wrap recipient key,
-        whose
+        on the client: `kB` is encrypted with AES-256-GCM under a key derived
+        from
 
-        private half is encrypted under a key derived from the credential's
-        WebAuthn
+        the credential's WebAuthn PRF output and the per-wrap `kdfSalt`. The
+        server
 
-        PRF output. The server stores all five fields uninterpreted and never
-        sees
+        stores the three fields uninterpreted and never sees `kB`, the derived
 
-        `kB`, the private key, or the PRF output.
+        key, or the PRF output.
 
 
         The token must be bound to `credentialId`, as every token from
@@ -2604,15 +2632,11 @@ paths:
 
         - `credentialId` (string, required) — base64url credential ID
 
-        - `pkR` (string, required) — base64url, 133 bytes
-
-        - `prfWrappedSkR` (string, required) — base64url, 82 bytes
+        - `kdfSalt` (string, required) — base64url, 32 bytes
 
         - `keyWrapIv` (string, required) — base64url, 12 bytes
 
-        - `hpkeEncapsulatedSecret` (string, required) — base64url, 133 bytes
-
-        - `hpkeSealedKb` (string, required) — base64url, 48 bytes
+        - `wrappedKb` (string, required) — base64url, 48 bytes
 
 
         **Response:** `{ created: boolean }` — false when an identical wrap was
@@ -5178,31 +5202,19 @@ definitions:
   Model32:
     type: object
     properties:
-      pkR:
+      kdfSalt:
         type: string
-        maxLength: 178
+        maxLength: 43
         pattern: ^[A-Za-z0-9_-]+$
         x-constraint:
-          length: 178
-      prfWrappedSkR:
-        type: string
-        maxLength: 110
-        pattern: ^[A-Za-z0-9_-]+$
-        x-constraint:
-          length: 110
+          length: 43
       keyWrapIv:
         type: string
         maxLength: 16
         pattern: ^[A-Za-z0-9_-]+$
         x-constraint:
           length: 16
-      hpkeEncapsulatedSecret:
-        type: string
-        maxLength: 178
-        pattern: ^[A-Za-z0-9_-]+$
-        x-constraint:
-          length: 178
-      hpkeSealedKb:
+      wrappedKb:
         type: string
         maxLength: 64
         pattern: ^[A-Za-z0-9_-]+$
@@ -5211,11 +5223,9 @@ definitions:
       createdAt:
         type: number
     required:
-      - pkR
-      - prfWrappedSkR
+      - kdfSalt
       - keyWrapIv
-      - hpkeEncapsulatedSecret
-      - hpkeSealedKb
+      - wrappedKb
       - createdAt
   response_type:
     type: string
@@ -6121,6 +6131,15 @@ definitions:
         pattern: ^(?:[a-fA-F0-9]{2})+$
         x-constraint:
           length: 64
+      originalLoginEmail:
+        type: string
+        description: >-
+          This parameter is the original email used to login with. Typically, it
+          is specified after a user logins with a different email case, or
+          changed their primary email address.
+        maxLength: 255
+        pattern: >-
+          ^(?:[^\u0000-\u001F\u007F\u0080-\u009F\u2028-\u2029\uD800-\uDFFF\uE000-\uF8FF\uFFF9-\uFFFC\uFFFE-\uFFFF])*$
     required:
       - email
       - authPW
@@ -7003,31 +7022,19 @@ definitions:
         type: string
         maxLength: 1364
         pattern: ^[A-Za-z0-9_-]+$
-      pkR:
+      kdfSalt:
         type: string
-        maxLength: 178
+        maxLength: 43
         pattern: ^[A-Za-z0-9_-]+$
         x-constraint:
-          length: 178
-      prfWrappedSkR:
-        type: string
-        maxLength: 110
-        pattern: ^[A-Za-z0-9_-]+$
-        x-constraint:
-          length: 110
+          length: 43
       keyWrapIv:
         type: string
         maxLength: 16
         pattern: ^[A-Za-z0-9_-]+$
         x-constraint:
           length: 16
-      hpkeEncapsulatedSecret:
-        type: string
-        maxLength: 178
-        pattern: ^[A-Za-z0-9_-]+$
-        x-constraint:
-          length: 178
-      hpkeSealedKb:
+      wrappedKb:
         type: string
         maxLength: 64
         pattern: ^[A-Za-z0-9_-]+$
@@ -7035,11 +7042,9 @@ definitions:
           length: 64
     required:
       - credentialId
-      - pkR
-      - prfWrappedSkR
+      - kdfSalt
       - keyWrapIv
-      - hpkeEncapsulatedSecret
-      - hpkeSealedKb
+      - wrappedKb
   Model81:
     type: object
     properties:
